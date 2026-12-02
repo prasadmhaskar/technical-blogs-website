@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.next-cms-test/
+.vercel/
+.env*
+!.env.example
+playwright-report/
+test-results/
+coverage/
+*.log
+.DS_Store
+.idea/
+.agents/
+.aws/
+.codex/

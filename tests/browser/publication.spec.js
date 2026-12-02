@@ -1,0 +1,224 @@
+import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { encodeSignatureHeader } from "@sanity/webhook";
+
+const lead = "/blogs/reliable-kafka-events-with-the-transactional-outbox";
+const title = "Reliable Kafka events with the transactional outbox";
+
+test("homepage, navigation, discovery, filters and bookmarkable pagination", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("beyond tutorials.");
+  await expect(page.getByRole("heading", { name: "Featured articles" })).toBeVisible();
+  await page.getByRole("link", { name: "Explore articles" }).click();
+  await expect(page.getByRole("heading", { name: "14 articles" })).toBeVisible();
+  await expect(page.locator(".article-card")).toHaveCount(12);
+  await page.getByRole("link", { name: "Next page" }).click();
+  await expect(page.locator(".article-card")).toHaveCount(2);
+  await expect(page).toHaveURL(/page=2/);
+  await page.getByRole("searchbox").fill("retrieval");
+  await page.getByLabel("Category", { exact: true }).selectOption("applied-ai");
+  await page.getByLabel("Tag", { exact: true }).selectOption("rag");
+  await page.getByLabel("Sort by").selectOption("oldest");
+  await page.getByRole("button", { name: "Apply filters" }).click();
+  await expect(page).toHaveURL(/q=retrieval.*category=applied-ai.*tag=rag.*sort=oldest/);
+  await expect(page.locator(".article-card").first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("searchbox")).toHaveValue("retrieval");
+  await page.getByRole("link", { name: "Clear filters" }).click();
+  await expect(page.locator(".article-card")).toHaveCount(12);
+  await page.goto("/blogs?q=no-such-article");
+  await expect(page.getByRole("heading", { name: "No matching articles" })).toBeVisible();
+  await page.goto("/blogs?category=missing");
+  await expect(page.getByRole("heading", { name: "This topic is unavailable" })).toBeVisible();
+});
+
+test("article copy, rich content, anchors, reading progress and canonical sharing", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto(lead);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+  await expect(page.locator(".article-heading .category-label")).toHaveText("Distributed Systems");
+  await expect(page.getByRole("table")).toHaveCount(1);
+  await expect(page.locator(".callout").first()).toBeVisible();
+  await expect(page.locator(".code-line span[style]").first()).toBeVisible();
+  const code = page.locator(".code-block").first();
+  await code.getByRole("button", { name: "Copy code" }).click();
+  await expect(code.getByRole("button", { name: "Copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    await code.locator("pre").innerText(),
+  );
+  const anchor = page.getByRole("navigation", { name: "Table of contents" }).getByRole("link").nth(1);
+  await anchor.click();
+  await expect(anchor).toHaveAttribute("aria-current", "location");
+  expect(await page.locator(".reading-progress").evaluate((el) => el.style.transform)).not.toBe(
+    "scaleX(0)",
+  );
+  await page.getByRole("button", { name: "Copy link" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    "http://localhost:3000" + lead,
+  );
+  expect(await page.getByRole("link", { name: "Share on LinkedIn" }).getAttribute("href")).toContain(
+    encodeURIComponent("http://localhost:3000" + lead),
+  );
+  await expect(page.getByRole("heading", { name: "Related articles" })).toBeVisible();
+  expect(await page.locator("link[rel=canonical]").getAttribute("href")).toBe(
+    "http://localhost:3000" + lead,
+  );
+  const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  expect(data["@graph"].map((node) => node["@type"])).toEqual(["BlogPosting", "BreadcrumbList"]);
+});
+
+test("theme choices persist, desktop shortcuts and mobile navigation work with a keyboard", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.keyboard.press("/");
+  await expect(page.getByRole("searchbox")).toBeFocused();
+  await page.getByRole("button", { name: "Choose color theme" }).click();
+  await page.getByRole("button", { name: "Dark", exact: true }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Choose color theme" }).click();
+  await page.getByRole("button", { name: "Light", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: "Choose color theme" }).click();
+  await page.getByRole("button", { name: "System", exact: true }).click();
+  await page.emulateMedia({ colorScheme: "dark" });
+  expect(
+    await page.locator(".publication").evaluate((el) => getComputedStyle(el).backgroundColor),
+  ).toBe("rgb(21, 24, 29)");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Open navigation" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeHidden();
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page
+    .getByRole("navigation", { name: "Mobile navigation" })
+    .getByRole("link", { name: "Projects" })
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Engineering projects");
+  await page.goto(lead);
+  await page.locator(".mobile-toc summary").click();
+  await expect(page.locator(".mobile-toc nav a").first()).toBeVisible();
+});
+
+for (const width of [360, 390, 768, 1024, 1440]) {
+  test("layout, images and hydration at " + width + "px", async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    for (const path of ["/", "/blogs", lead, "/projects", "/about"]) {
+      await page.goto(path);
+      await expect(page.locator("h1")).toHaveCount(1);
+      await page.evaluate(() => document.fonts.ready);
+      const layout = await page.evaluate(async () => {
+        const images = Array.from(document.querySelectorAll("main img"));
+        for (const image of images) {
+          image.loading = "eager";
+        }
+        await Promise.all(images.map((image) => image.decode().catch(() => {})));
+        return {
+          width: document.documentElement.clientWidth,
+          scroll: document.documentElement.scrollWidth,
+          badImages: images.filter((image) => !image.naturalWidth).map((image) => image.src),
+        };
+      });
+      expect(layout.scroll, path).toBeLessThanOrEqual(layout.width + 1);
+      expect(layout.badImages, path).toEqual([]);
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const colorScheme of ["light", "dark"]) {
+  test("accessibility on homepage and article in " + colorScheme + " mode", async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    for (const path of ["/", lead]) {
+      await page.goto(path);
+      const result = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+        .analyze();
+      expect(
+        result.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })),
+        path,
+      ).toEqual([]);
+    }
+  });
+}
+
+test("every sitemap URL and public internal article link resolves", async ({ request, page }) => {
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.ok()).toBe(true);
+  const xml = await sitemap.text();
+  const locations = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+  expect(locations).toHaveLength(33);
+  expect(locations.some((p) => /studio|preview|\/api\//.test(p))).toBe(false);
+  await page.goto(lead);
+  const links = await page.locator('a[href^="/"]').evaluateAll((nodes) => nodes.map((a) => a.pathname));
+  for (const pathname of new Set([...locations, ...links]))
+    expect((await request.get(pathname)).status(), pathname).toBe(200);
+  const feed = await request.get("/feed.xml");
+  expect(feed.headers()["content-type"]).toMatch(/rss/);
+  expect((await feed.text()).match(/<item>/g)).toHaveLength(14);
+  expect((await request.get("/publication-image")).headers()["content-type"]).toBe("image/png");
+});
+
+test("missing articles, unpublished content, draft previews and Studio boundaries", async ({
+  request,
+  page,
+}) => {
+  for (const path of [
+    "/blogs/unavailable",
+    "/blogs/unpublished-editorial-example",
+    "/blogs/future-editorial-example",
+    "/categories/unavailable",
+    "/tags/unavailable",
+    "/preview/unpublished-editorial-example",
+  ]) {
+    const response = await request.get(path, { headers: { "User-Agent": "Googlebot" } });
+    expect(response.status(), path).toBe(404);
+  }
+  await page.goto("/studio");
+  await expect(page.getByRole("heading", { name: "Connect Sanity Studio" })).toBeVisible();
+  await expect(page.locator(".site-header")).toHaveCount(0);
+  expect((await request.get("/studio")).headers()["x-robots-tag"]).toContain("noindex");
+  expect((await request.get("/api/draft-mode/enable")).status()).toBe(503);
+  expect(
+    (
+      await request.post("/api/draft-mode/disable", { headers: { origin: "https://unrelated.test" } })
+    ).status(),
+  ).toBe(403);
+});
+
+test("webhook validates the official signature and only recognizes publication document types", async ({
+  request,
+}) => {
+  const payload = JSON.stringify({ _type: "article" });
+  const secret = "test-server-only-webhook";
+  const send = (data, signature) =>
+    request.post("/api/revalidate", {
+      data,
+      headers: {
+        "Content-Type": "application/json",
+        ...(signature ? { "sanity-webhook-signature": signature } : {}),
+      },
+    });
+  expect((await send(payload)).status()).toBe(401);
+  expect(
+    (await send(payload, await encodeSignatureHeader(payload, Date.now(), "incorrect"))).status(),
+  ).toBe(401);
+  expect((await send(payload, await encodeSignatureHeader(payload, Date.now(), secret))).status()).toBe(
+    200,
+  );
+  const other = JSON.stringify({ _type: "unknown", tag: "anything" });
+  expect((await send(other, await encodeSignatureHeader(other, Date.now(), secret))).status()).toBe(
+    400,
+  );
+});

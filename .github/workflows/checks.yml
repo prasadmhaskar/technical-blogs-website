@@ -1,0 +1,31 @@
+name: Publication checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      CONTENT_MODE: fixtures
+      ALLOW_FIXTURE_BUILD: "1"
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - name: Validate Studio schemas offline
+        run: npx --no-install sanity schemas validate
+        env:
+          NEXT_PUBLIC_SANITY_PROJECT_ID: localcheck
+      - run: npm run build
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:browser
+      - run: npm run test:publishing
