@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { GraduationCap } from "lucide-react";
+import { FolderCode, GraduationCap, MessageSquare } from "lucide-react";
 import { site, skills } from "@/config/site";
 import { projects } from "@/config/projects";
 import { getAuthor } from "@/sanity/lib/content";
@@ -9,6 +9,24 @@ import { safeUrl, safeEmail } from "@/lib/urls";
 import { metadata as makeMetadata, personLd, StructuredData } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/blog/Elements";
 import { Monogram } from "@/components/layout/Identity";
+
+const exploreLinks = [
+  {
+    title: "Personal Portfolio",
+    description: "Explore my projects, technical skills, professional background and resume.",
+    label: "View Portfolio",
+    href: site.portfolioUrl,
+    Icon: FolderCode,
+  },
+  {
+    title: "Ask About Me",
+    description:
+      "Have questions about my projects, technical skills or professional background? Ask my AI-powered portfolio assistant built using DocMind AI.",
+    label: "Chat with My AI Assistant",
+    href: site.docMindChatUrl,
+    Icon: MessageSquare,
+  },
+];
 
 export const generateMetadata = () =>
   makeMetadata({
@@ -40,17 +58,17 @@ export default async function About() {
             <p>{author?.bio || site.bio}</p>
           </header>
           <div className="long-text">
-            <h2>Engineering interests</h2>
+            <h2>Technical interests</h2>
             <p>
               {author?.extendedBio ||
                 "I’m a Java Full Stack Developer transitioning into software development. My work focuses on backend engineering, distributed systems, and AI-powered applications."}
             </p>
             <p>
-              I write about the decisions that connect a design to its implementation, including how
-              data moves between services, how sessions stay secure, and how an answer can point back to
-              its source.
+              On {site.name}, I write about the decisions that connect a design to its implementation,
+              including how data moves between services, how sessions stay secure, and how an answer
+              can point back to its source.
             </p>
-            <h2>Completed projects</h2>
+            <h2>Projects</h2>
             <ul>
               {projects.map((project) => (
                 <li key={project.slug}>
@@ -76,7 +94,13 @@ export default async function About() {
           <p>Java Full Stack Developer</p>
           <div className="profile-links">
             {links.map(([label, href]) => (
-              <a className="text-link" key={label} href={href}>
+              <a
+                className="text-link"
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {label}
               </a>
             ))}
@@ -93,6 +117,23 @@ export default async function About() {
           <p>Completed in 2021</p>
         </aside>
       </div>
+      <section className="explore-section" aria-labelledby="explore-heading">
+        <div className="section-heading">
+          <h2 id="explore-heading">Explore More</h2>
+        </div>
+        <div className="explore-grid">
+          {exploreLinks.map(({ title, description, label, href, Icon }) => (
+            <article className="explore-card" key={title}>
+              <Icon size={25} aria-hidden="true" />
+              <h3>{title}</h3>
+              <p>{description}</p>
+              <a className="button" href={href} target="_blank" rel="noopener noreferrer">
+                {label}
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
       <StructuredData data={{ "@context": "https://schema.org", ...personLd(author) }} />
     </div>
   );

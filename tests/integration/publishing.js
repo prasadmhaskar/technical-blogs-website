@@ -15,7 +15,7 @@ test(
   "Next and the Sanity client serve and withdraw content through signed revalidation",
   { timeout: 300000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "engineering-notes-cms-"));
+    const dir = await mkdtemp(join(tmpdir(), "bitaxiom-cms-"));
     const state = join(dir, "dataset.json");
     const env = {
       ...process.env,
@@ -95,7 +95,9 @@ test(
       }
       assert.ok(ready, log);
       await t.test("empty public dataset and missing URL", async () => {
-        assert.match(await (await get("/")).text(), /The first article is on its way/);
+        const home = await (await get("/")).text();
+        assert.match(home, /The first article is on its way/);
+        assert.doesNotMatch(home, /class="topic-box"|class="featured-grid"/);
         assert.equal((await get("/blogs/publish-check")).status, 404);
         const studio = await get("/studio");
         assert.equal(studio.status, 200);
@@ -114,6 +116,11 @@ test(
             assert.equal(response.status, 200, path);
             assert.match(await response.text(), /Publishing integration article/, path);
           }
+          const home = await (await get("/")).text();
+          assert.match(home, /class="featured-grid"/);
+          assert.doesNotMatch(home, /class="featured-support"|id="latest-heading"/);
+          assert.match(home, /class="topic-box"/);
+          assert.doesNotMatch(home, /href="\/categories\/applied-ai"/);
           assert.match(
             await (await get("/sitemap.xml")).text(),
             /https:\/\/publication.test\/blogs\/publish-check/,
@@ -210,6 +217,28 @@ test(
           assert.match(await (await get("/")).text(), /The first article is on its way/);
         },
       );
+      await t.test("two editorial picks and the fallback when no articles are marked featured", async () => {
+        const articles = ["first", "second", "third"].map((slug, index) => ({
+          ...record,
+          _id: "test-" + slug,
+          title: slug + " story",
+          slug: { current: slug },
+          featured: index < 2,
+        }));
+        records.push(...articles);
+        await persist();
+        await notify("article");
+        const home = await (await get("/")).text();
+        assert.equal(home.match(/class="article-card"/g)?.length, 2);
+        assert.equal(home.match(/class="note-row"/g)?.length, 1);
+        assert.match(home, /class="featured-support"/);
+        for (const article of articles) article.featured = false;
+        await persist();
+        await notify("article");
+        const fallback = await (await get("/")).text();
+        assert.equal(fallback.match(/class="article-card"/g)?.length, 3);
+        assert.doesNotMatch(fallback, /id="latest-heading"/);
+      });
     } finally {
       if (server && server.exitCode === null) {
         const closed = once(server, "exit");

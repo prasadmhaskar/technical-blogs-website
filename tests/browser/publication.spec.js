@@ -1,15 +1,36 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { encodeSignatureHeader } from "@sanity/webhook";
+import { projects } from "../../config/projects.js";
+import { site } from "../../config/site.js";
 
 const lead = "/blogs/reliable-kafka-events-with-the-transactional-outbox";
 const title = "Reliable Kafka events with the transactional outbox";
 
 test("homepage, navigation, discovery, filters and bookmarkable pagination", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("beyond tutorials.");
-  await expect(page.getByRole("heading", { name: "Featured articles" })).toBeVisible();
-  await page.getByRole("link", { name: "Explore articles" }).click();
+  await expect(page).toHaveTitle("BitAxiom by Prasad Mhaskar");
+  await expect(page.getByRole("banner").getByRole("link", { name: "BitAxiom home" })).toBeVisible();
+  await expect(
+    page.getByRole("contentinfo").getByRole("link", { name: "BitAxiom home" }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Engineering, Explained.");
+  await expect(page.locator(".hero-kicker")).toHaveText("BACKEND ENGINEERING / DISTRIBUTED SYSTEMS / AI");
+  await expect(page.getByRole("img", { name: "Event-driven service architecture" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveText([
+    "Featured Articles",
+    "Latest Articles",
+    "Browse by Topic",
+  ]);
+  await expect(page.locator(".hero-description")).toHaveText(site.heroDescription);
+  await expect(page.locator(".featured-grid > article")).toHaveCount(1);
+  await expect(page.locator(".featured-support article")).toHaveCount(2);
+  await expect(page.locator(".note-row")).toHaveCount(5);
+  const storyLinks = await page.locator(".featured-grid h3 a, .note-row h3 a")
+    .evaluateAll((links) => links.map((link) => link.pathname));
+  expect(new Set(storyLinks).size).toBe(8);
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "BitAxiom");
+  await page.getByRole("link", { name: "Explore Articles" }).click();
   await expect(page.getByRole("heading", { name: "14 articles" })).toBeVisible();
   await expect(page.locator(".article-card")).toHaveCount(12);
   await page.getByRole("link", { name: "Next page" }).click();
@@ -30,6 +51,14 @@ test("homepage, navigation, discovery, filters and bookmarkable pagination", asy
   await expect(page.getByRole("heading", { name: "No matching articles" })).toBeVisible();
   await page.goto("/blogs?category=missing");
   await expect(page.getByRole("heading", { name: "This topic is unavailable" })).toBeVisible();
+});
+
+test("homepage illustration respects reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const illustration = page.getByRole("img", { name: "Event-driven service architecture" });
+  await expect(illustration).toBeVisible();
+  expect(await illustration.evaluate((svg) => svg.getAnimations({ subtree: true }).length)).toBe(0);
 });
 
 test("article copy, rich content, anchors, reading progress and canonical sharing", async ({
@@ -68,6 +97,7 @@ test("article copy, rich content, anchors, reading progress and canonical sharin
   );
   const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
   expect(data["@graph"].map((node) => node["@type"])).toEqual(["BlogPosting", "BreadcrumbList"]);
+  expect(data["@graph"][0].publisher.name).toBe("BitAxiom");
 });
 
 test("theme choices persist, desktop shortcuts and mobile navigation work with a keyboard", async ({
@@ -100,10 +130,44 @@ test("theme choices persist, desktop shortcuts and mobile navigation work with a
     .getByRole("navigation", { name: "Mobile navigation" })
     .getByRole("link", { name: "Projects" })
     .click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Engineering projects");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Projects");
   await page.goto(lead);
   await page.locator(".mobile-toc summary").click();
   await expect(page.locator(".mobile-toc nav a").first()).toBeVisible();
+});
+
+test("project and portfolio buttons use the configured destinations", async ({ page }) => {
+  await page.goto("/projects");
+  const cards = page.getByRole("main").getByRole("article");
+  await expect(cards.getByRole("heading", { level: 2 })).toHaveText([
+    "DocMind AI",
+    "Distributed Order Processing System",
+    "Advanced Authentication System",
+  ]);
+  await expect(cards.getByRole("heading", { name: "Key Features" })).toHaveCount(3);
+  await expect(cards.getByRole("link", { name: "Live Demo" })).toHaveCount(1);
+  await expect(cards.first().getByRole("link", { name: "Live Demo" })).toHaveAttribute(
+    "href", site.docMindLiveUrl,
+  );
+  for (const project of projects) {
+    const repo = page.locator("#" + project.slug).getByRole("link", { name: "View on GitHub" });
+    await expect(repo).toHaveAttribute("href", project.githubUrl);
+  }
+  await expect(cards.locator('a[target="_blank"][rel~="noopener"][rel~="noreferrer"]')).toHaveCount(4);
+  await page.goto("/about");
+  const explore = page.getByRole("region", { name: "Explore More" });
+  await expect(explore.getByRole("link", { name: "View Portfolio" })).toHaveAttribute(
+    "href", site.portfolioUrl,
+  );
+  await expect(explore.getByRole("link", { name: "Chat with My AI Assistant" })).toHaveAttribute(
+    "href", site.docMindChatUrl,
+  );
+  await expect(explore.locator('a[target="_blank"][rel~="noopener"][rel~="noreferrer"]')).toHaveCount(2);
+  for (const project of projects) {
+    await expect(page.getByRole("link", { name: project.name, exact: true })).toHaveAttribute(
+      "href", "/projects#" + project.slug,
+    );
+  }
 });
 
 for (const width of [360, 390, 768, 1024, 1440]) {
@@ -138,9 +202,9 @@ for (const width of [360, 390, 768, 1024, 1440]) {
 }
 
 for (const colorScheme of ["light", "dark"]) {
-  test("accessibility on homepage and article in " + colorScheme + " mode", async ({ page }) => {
+  test("accessibility on home, article, projects and about in " + colorScheme + " mode", async ({ page }) => {
     await page.emulateMedia({ colorScheme });
-    for (const path of ["/", lead]) {
+    for (const path of ["/", lead, "/projects", "/about"]) {
       await page.goto(path);
       const result = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -166,7 +230,9 @@ test("every sitemap URL and public internal article link resolves", async ({ req
     expect((await request.get(pathname)).status(), pathname).toBe(200);
   const feed = await request.get("/feed.xml");
   expect(feed.headers()["content-type"]).toMatch(/rss/);
-  expect((await feed.text()).match(/<item>/g)).toHaveLength(14);
+  const feedXml = await feed.text();
+  expect(feedXml).toContain("<channel><title>BitAxiom</title>");
+  expect(feedXml.match(/<item>/g)).toHaveLength(14);
   expect((await request.get("/publication-image")).headers()["content-type"]).toBe("image/png");
 });
 

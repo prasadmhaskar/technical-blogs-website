@@ -4,7 +4,7 @@
 
 The single Next.js application serves public pages, metadata routes, webhook handlers and the embedded Studio. The public route group's layout owns its fonts, publication styles, navigation and analytics. The Studio route renders the official `NextStudio` component with its own configuration. Visitor interactions load small client components for navigation, theme choice, reading tools and sharing. Article text, syntax highlighting, project content and search results render on the server.
 
-The homepage fetches featured articles, recent articles, topic counts and the author concurrently. If featured selection is empty, it displays up to three recent articles. With an empty dataset the site still presents its author and projects. A CMS failure reaches the error boundary. Choose the author record's `prasad-mhaskar` slug to populate the shared profile and social links.
+The homepage fetches featured articles, recent articles and topic counts concurrently. It leads with up to three editorial picks, using recent articles when no picks exist. Latest Articles shows up to five other stories, and Browse by Topic lists categories with published articles. The Projects and About pages remain available with an empty dataset. A CMS failure reaches the error boundary. Choose the author record's `prasad-mhaskar` slug to populate the shared profile and social links.
 
 ## Content model
 

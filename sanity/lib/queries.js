@@ -24,8 +24,9 @@ function list(sort) {
   return `{"total": count(*[${filters}]), "items": *[${filters}] | order(${sort})[$start...$end]{${summary}}}`;
 }
 
+export const FEATURED_LIMIT = 3;
 export const queries = {
-  featured: `*[${articles} && featured == true] | order(${newest})[0...3]{${summary}}`,
+  featured: `*[${articles} && featured == true] | order(${newest})[0...${FEATURED_LIMIT}]{${summary}}`,
   latest: `*[${articles}] | order(${newest})[0...$limit]{${summary}}`,
   newest: list(newest),
   oldest: list("publishedAt asc, _id asc"),

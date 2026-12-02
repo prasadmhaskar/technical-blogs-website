@@ -1,12 +1,20 @@
+const docMindLiveUrl = "https://docmind-ai.duckdns.org/";
+
 export const site = {
-  name: "Engineering Notes",
+  name: "BitAxiom",
+  productionUrl: "https://bitaxiom.vercel.app",
+  description:
+    "Practical articles on Java, Spring Boot, backend development, distributed systems and AI. Exploring how software works, how it's built and the decisions behind it.",
+  heroDescription:
+    "Exploring backend engineering, distributed systems and AI through practical implementations and real-world engineering challenges.",
   author: "Prasad Mhaskar",
   authorSlug: "prasad-mhaskar",
-  tagline:
-    "Practical insights into backend engineering, distributed systems and AI-powered applications.",
   bio: "I’m Prasad, a Java Full Stack Developer exploring backend systems, distributed architecture, and document-grounded AI.",
   githubUrl: "https://github.com/prasadmhaskar",
-  linkedinUrl: "",
+  linkedinUrl: "https://www.linkedin.com/in/prasadmhaskar/",
+  portfolioUrl: "https://prasadmhaskar.vercel.app",
+  docMindLiveUrl,
+  docMindChatUrl: new URL("chat/1", docMindLiveUrl).href,
   email: "",
   language: "en",
 };

@@ -8,6 +8,7 @@ import { documents } from "./sanity/schemas/documents";
 import { site } from "./config/site";
 
 export default defineConfig({
+  // Keep the existing workspace ID for Studio links and integrations.
   name: "engineering-notes",
   title: site.name + " Studio",
   basePath: "/studio",

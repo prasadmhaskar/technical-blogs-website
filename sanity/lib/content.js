@@ -3,7 +3,7 @@ import { cache } from "react";
 import { readEnvironment } from "@/lib/env";
 import { PAGE_SIZE } from "@/lib/filters";
 import { site } from "@/config/site";
-import { queries } from "./queries";
+import { FEATURED_LIMIT, queries } from "./queries";
 import { CONTENT_TAG, publicClient } from "./client";
 
 async function read(query, params = {}) {
@@ -21,10 +21,16 @@ export const getCategories = cache(() => read(queries.categories));
 export const getTags = cache(() => read(queries.tags));
 export const getAuthor = cache(() => read(queries.author, { slug: site.authorSlug }));
 export const getArticle = cache((slug) => read(queries.article, { slug }));
-export const getLatest = cache((limit = 5) => read(queries.latest, { limit }));
-export const getFeatured = cache(async () => {
-  const items = await read(queries.featured);
-  return items.length ? items : getLatest(3);
+export const getHomeArticles = cache(async () => {
+  const latestLimit = 5;
+  const [picks, recent] = await Promise.all([
+    read(queries.featured),
+    read(queries.latest, { limit: latestLimit + FEATURED_LIMIT }),
+  ]);
+  const featured = picks.length ? picks : recent.slice(0, FEATURED_LIMIT);
+  const featuredSlugs = new Set(featured.map((article) => article.slug));
+  const latest = recent.filter((article) => !featuredSlugs.has(article.slug)).slice(0, latestLimit);
+  return { featured, latest };
 });
 export const getTaxonomy = cache((type, slug) =>
   read(type === "category" ? queries.category : queries.tag, { slug }),

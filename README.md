@@ -1,4 +1,4 @@
-# Engineering Notes
+# BitAxiom
 
 Prasad Mhaskar's technical publication about backend engineering, distributed systems and AI-powered applications. Readers can discover articles by topic, search the archive, read highlighted code and share a canonical article URL on LinkedIn. The author writes, previews, publishes, updates and withdraws articles in the embedded Sanity Studio. Editorial changes flow through Sanity and the Next.js cache independently of code deployments.
 
@@ -12,7 +12,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open [Engineering Notes](http://localhost:3000) or [Sanity Studio](http://localhost:3000/studio). The example selects local fixtures. The Studio route explains how to connect a project until you select Sanity. The local edition contains 14 published sample articles plus draft and future-dated test records. It never writes to Content Lake.
+Open [BitAxiom](http://localhost:3000) or [Sanity Studio](http://localhost:3000/studio). The example selects local fixtures. The Studio route explains how to connect a project until you select Sanity. The local edition contains 14 published sample articles plus draft and future-dated test records. It never writes to Content Lake.
 
 To exercise an optimized local fixture build, use the following commands from the same checkout. These environment settings are for the local shell.
 
@@ -58,14 +58,14 @@ Next.js 16 App Router, React 19 and JavaScript run on Node 24. Tailwind CSS 4, l
 | `fixtures/`, `tests/` | Local documents, GROQ checks and browser tests |
 | `.github/workflows/checks.yml` | Reproducible CI using fixtures |
 
-Edit the publication identity in `config/site.js` and project descriptions, optional repository/demo links and related article tags in `config/projects.js`. The published author document can supply the biography, portrait, LinkedIn, GitHub, website and public email. Empty optional links are omitted.
+Edit the publication name, description, canonical production URL, profile links and DocMind links in `config/site.js`. The About page uses `docMindChatUrl` for the personal assistant. Project descriptions, technologies, repository links and related article tags live in `config/projects.js`. The published author document can supply the biography, portrait, LinkedIn, GitHub, website and public email.
 
 ## Environment
 
 | Variable | Value and purpose |
 | --- | --- |
 | `CONTENT_MODE` | `fixtures` for this local edition, `sanity` for connected development and deployment |
-| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` locally, the permanent HTTPS origin for production and deployed branch previews |
+| `NEXT_PUBLIC_SITE_URL` | Defaults to `http://localhost:3000` in development and `https://bitaxiom.vercel.app` in production builds. Set it explicitly for local fixture builds or a different canonical origin. |
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | Your real Sanity project ID in connected mode |
 | `NEXT_PUBLIC_SANITY_DATASET` | `production` by default. The public frontend expects a public dataset. |
 | `NEXT_PUBLIC_SANITY_API_VERSION` | `2025-02-19`, a fixed API date |

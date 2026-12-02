@@ -147,7 +147,14 @@ export function Navigation({ socials }) {
           </Link>
           <div className="social-tools">
             {socials.map(([name, url]) => (
-              <a className="icon-button" key={name} href={url} aria-label={name + " profile"}>
+              <a
+                className="icon-button"
+                key={name}
+                href={url}
+                aria-label={name + " profile"}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <SocialIcon name={name} />
               </a>
             ))}
@@ -169,7 +176,7 @@ export function Navigation({ socials }) {
       <nav id="mobile-nav" aria-label="Mobile navigation" className="mobile-nav" hidden={!open}>
         {links}
         {socials.map(([name, url]) => (
-          <a href={url} key={name}>
+          <a href={url} key={name} target="_blank" rel="noopener noreferrer">
             {name}
           </a>
         ))}

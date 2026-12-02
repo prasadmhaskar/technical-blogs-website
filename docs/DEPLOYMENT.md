@@ -1,4 +1,4 @@
-# Deploy Engineering Notes
+# Deploy BitAxiom
 
 GitHub and Vercel deliver changes to the application. Sanity stores the publication and sends a signed notification when content changes. Once these connections are set up, an article can go from draft to a shareable production URL entirely in Studio.
 
@@ -20,7 +20,7 @@ Open [the local website](http://localhost:3000) and [the local Studio route](htt
 
    ```sh
    npx sanity login
-   npx sanity projects create "Engineering Notes" --dataset production --dataset-visibility public
+   npx sanity projects create "BitAxiom" --dataset production --dataset-visibility public
    ```
 
 2. Open the project in Sanity Manage. Copy its project ID, confirm that the plan is Free and that **Datasets → production** has **Public** visibility. Use your Administrator membership to write and publish as the single author. The other Free role, Viewer, has read access. [Sanity Manage](https://www.sanity.io/manage) · [Sanity plan roles](https://www.sanity.io/pricing)
@@ -33,7 +33,7 @@ Open [the local website](http://localhost:3000) and [the local Studio route](htt
 | Name | Local development or CI | Vercel Production |
 | --- | --- | --- |
 | `CONTENT_MODE` | `fixtures` for local samples, `sanity` for your Content Lake | `sanity` |
-| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` for the dev server | The stable HTTPS production origin, without a path, credentials, query or fragment |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` for the dev server | Defaults to `https://bitaxiom.vercel.app` from `config/site.js`. Set an override only for a different canonical HTTPS origin. |
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | The actual project ID in Sanity mode | Same project ID |
 | `NEXT_PUBLIC_SANITY_DATASET` | `production`, or the actual public dataset you choose | Name of the public dataset that Studio will edit |
 | `NEXT_PUBLIC_SANITY_API_VERSION` | `2025-02-19` | `2025-02-19` |

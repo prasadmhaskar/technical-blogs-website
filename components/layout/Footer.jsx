@@ -18,7 +18,7 @@ export function Footer({ socials, fixtures }) {
           <Link href="/projects">Projects</Link>
           <Link href="/about">About</Link>
           {socials.map(([name, href]) => (
-            <a key={name} href={href}>
+            <a key={name} href={href} target="_blank" rel="noopener noreferrer">
               {name}
             </a>
           ))}

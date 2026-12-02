@@ -3,6 +3,7 @@ import { site } from "@/config/site";
 import { Monogram } from "@/components/layout/Identity";
 import { articleHeadings, formatDate } from "@/lib/reading";
 import { readEnvironment } from "@/lib/env";
+import { publicationTitle } from "@/lib/metadata";
 import { articlePath, safeUrl } from "@/lib/urls";
 import { personLd, StructuredData } from "@/lib/seo";
 import { imageUrl } from "@/sanity/lib/image";
@@ -60,7 +61,7 @@ export function Article({ article, connections, preview = false }) {
       {!preview && (
         <>
           <div className="reading-footer">
-            <ShareArticle url={url} title={article.title} />
+            <ShareArticle url={url} title={publicationTitle(article.title)} />
             <div className="article-author">
               <Monogram name={author} />
               <div>

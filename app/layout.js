@@ -1,10 +1,13 @@
 import { readEnvironment } from "@/lib/env";
 import { metadata as makeMetadata } from "@/lib/seo";
+import { publicationTitle } from "@/lib/metadata";
 import { site } from "@/config/site";
 
 export function generateMetadata() {
+  const metadata = makeMetadata();
   return {
-    ...makeMetadata(),
+    ...metadata,
+    title: { default: metadata.title.absolute, template: publicationTitle("%s") },
     metadataBase: new URL(readEnvironment().origin),
     applicationName: site.name,
   };

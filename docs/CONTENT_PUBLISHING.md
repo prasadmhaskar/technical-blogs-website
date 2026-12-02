@@ -6,7 +6,7 @@ Open `/studio` on the connected site and sign in to the Sanity project. Your acc
 
 1. In the author section, create **Prasad Mhaskar** with the slug `prasad-mhaskar`. Write a short byline biography and an extended introduction, then publish the author. The site looks up that slug for its author page. Add only the profile links and contact details you want to make public.
 2. Open **Categories**. Create a category for the article's primary subject, generate its slug, add a short description, and publish it. A category name such as *Distributed Systems* can have the slug `distributed-systems`.
-3. Open **Tags** and publish any labels you intend to reuse across articles. The projects page uses the tag slugs `authentication` and `rag` to associate articles with Advanced Authentication System and DocMind AI respectively.
+3. Open **Tags** and publish any labels you intend to reuse across articles. The Projects page links DocMind AI to articles tagged `rag`, Distributed Order Processing System to `kafka`, and Advanced Authentication System to `authentication`.
 
 ## Prepare a draft
 
@@ -57,8 +57,8 @@ Git contains application code, schemas and local test content. Back up real arti
 ```sh
 npx sanity login
 umask 077
-mkdir -p "$HOME/engineering-notes-backups"
-backup_file="$HOME/engineering-notes-backups/production-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
+mkdir -p "$HOME/bitaxiom-backups"
+backup_file="$HOME/bitaxiom-backups/production-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
 npx sanity datasets export production "$backup_file"
 tar -tzf "$backup_file"
 ```

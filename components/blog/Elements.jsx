@@ -61,13 +61,13 @@ export function Cover({
   );
 }
 
-export function ArticleCard({ article }) {
+export function ArticleCard({ article, sizes }) {
   const href = articlePath(article.slug);
   return (
     <article className="article-card">
       {imageUrl(article.coverImage) && (
         <Link href={href} tabIndex={-1} aria-hidden="true" className="cover-link">
-          <Cover article={article} />
+          <Cover article={article} sizes={sizes} />
         </Link>
       )}
       <div className="card-copy">

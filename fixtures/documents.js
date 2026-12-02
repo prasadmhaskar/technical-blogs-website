@@ -1,4 +1,6 @@
 // Local-only sample documents. References and Portable Text match the Studio schemas.
+import { site } from "../config/site.js";
+
 const slug = (current) => ({ _type: "slug", current });
 const ref = (_ref) => ({ _type: "reference", _ref });
 const articleId = (value) => `article-${value}`;
@@ -6,12 +8,12 @@ const articleId = (value) => `article-${value}`;
 const author = {
   _id: "author-prasad",
   _type: "author",
-  slug: slug("prasad-mhaskar"),
-  name: "Prasad Mhaskar",
+  slug: slug(site.authorSlug),
+  name: site.author,
   bio: "Java Full Stack Developer exploring backend engineering, distributed systems and document-grounded AI applications.",
   extendedBio:
     "My work brings together Java, Spring Boot and the data systems behind web applications. My projects include an authentication system and DocMind AI, a document-grounded question-answering application.",
-  githubUrl: "https://github.com/prasadmhaskar",
+  githubUrl: site.githubUrl,
 };
 
 const categories = [

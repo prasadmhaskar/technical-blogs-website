@@ -66,6 +66,8 @@ test("metadata uses the configured canonical origin, default image and explicit 
     title: "An article",
   });
   assert.equal(meta.alternates.canonical, "https://publication.test/blogs/example");
+  assert.equal(meta.openGraph.title, "An article | BitAxiom");
+  assert.equal(meta.twitter.title, meta.openGraph.title);
   assert.deepEqual(meta.twitter.images, ["https://publication.test/publication-image"]);
   const edited = pageMetadata({
     origin: "https://publication.test",
@@ -95,6 +97,10 @@ test("real deployments require a CMS project and a stable HTTPS origin", () => {
     NEXT_PUBLIC_SANITY_PROJECT_ID: "testproject",
   };
   assert.equal(readEnvironment(base).mode, "sanity");
+  assert.equal(
+    readEnvironment({ ...base, NEXT_PUBLIC_SITE_URL: undefined }).origin,
+    "https://bitaxiom.vercel.app",
+  );
   assert.throws(() => readEnvironment({ ...base, NEXT_PUBLIC_SANITY_PROJECT_ID: "" }));
   assert.throws(() => readEnvironment({ ...base, NEXT_PUBLIC_SITE_URL: "http://localhost:3000" }));
   assert.throws(() =>

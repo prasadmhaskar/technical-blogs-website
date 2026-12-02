@@ -19,7 +19,7 @@ export function GET() {
       <div style={{ display: "flex", fontSize: 30, color: "#2848a0" }}>{site.author}</div>
       <div style={{ display: "flex", fontSize: 95, letterSpacing: -5 }}>{site.name}</div>
       <div style={{ display: "flex", maxWidth: 900, fontSize: 35, color: "#485671" }}>
-        {site.tagline}
+        {site.description}
       </div>
     </div>,
     { width: 1200, height: 630 },

@@ -1,4 +1,4 @@
-# Working on Engineering Notes
+# Working on BitAxiom
 
 - Use Node 24, npm, JavaScript and the App Router. Commit the lockfile with package changes.
 - Public UI belongs in `app/(public)`. Keep Studio imports within its own route and configuration. Centralize publication identity and project records in `config/`.
