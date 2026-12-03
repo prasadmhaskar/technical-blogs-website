@@ -6,7 +6,8 @@ export default function ArchitectureIllustration() {
       width="520"
       height="296"
       role="img"
-      aria-labelledby="architecture-title architecture-description"
+      aria-labelledby="architecture-title"
+      aria-describedby="architecture-description"
       focusable="false"
     >
       <title id="architecture-title">Event-driven service architecture</title>
@@ -54,9 +55,9 @@ export default function ArchitectureIllustration() {
         <circle cx="103" cy="176" r="3" />
         <circle cx="147" cy="151" r="3" />
       </g>
-      <g fill="var(--arch-cyan)">
-        <circle className="arch-packet arch-request" cx="305" cy="174" r="3.2" />
-        <circle className="arch-packet arch-event" cx="232" cy="268" r="3.2" />
+      <g fill="none" stroke="var(--arch-cyan)" strokeDasharray="1 110" strokeLinecap="round" strokeWidth="5">
+        <path className="arch-packet" pathLength="100" d="m305 174 112-64" />
+        <path className="arch-packet arch-event" pathLength="100" d="m232 268 80-46" />
       </g>
 
       <g
@@ -110,7 +111,7 @@ export default function ArchitectureIllustration() {
       </g>
 
       <g className="arch-labels" textAnchor="middle" aria-hidden="true">
-        <text x="65" y="198">
+        <text x="58" y="205">
           API gateway
         </text>
         <text x="210" y="34">

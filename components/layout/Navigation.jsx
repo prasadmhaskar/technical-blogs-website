@@ -139,11 +139,11 @@ export function Navigation({ socials }) {
             href="/blogs#article-search"
             className="search-shortcut"
             aria-label="Search articles"
+            aria-keyshortcuts="/"
             onClick={() => setOpen(false)}
           >
             <Search size={16} />
             <span>Search</span>
-            <kbd>/</kbd>
           </Link>
           <div className="social-tools">
             {socials.map(([name, url]) => (

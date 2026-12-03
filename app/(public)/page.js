@@ -27,7 +27,7 @@ export default async function Home() {
     <div className="shell">
       <section className="hero">
         <div className="hero-copy">
-          {/*<p className="hero-kicker">BACKEND ENGINEERING  DISTRIBUTED SYSTEMS / AI</p>*/}
+          <p className="hero-kicker">BACKEND ENGINEERING / DISTRIBUTED SYSTEMS / AI</p>
           <h1>
             Engineering, <em>Explained.</em>
           </h1>

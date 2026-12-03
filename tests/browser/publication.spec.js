@@ -54,11 +54,17 @@ test("homepage, navigation, discovery, filters and bookmarkable pagination", asy
 });
 
 test("homepage illustration respects reduced motion", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
   await page.goto("/");
   const illustration = page.getByRole("img", { name: "Event-driven service architecture" });
   await expect(illustration).toBeVisible();
-  expect(await illustration.evaluate((svg) => svg.getAnimations({ subtree: true }).length)).toBe(0);
+  for (const colorScheme of ["light", "dark"]) {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    const animations = await illustration.evaluate(
+      (svg) => svg.getAnimations({ subtree: true }).length,
+    );
+    expect(animations, colorScheme).toBe(0);
+  }
 });
 
 test("article copy, rich content, anchors, reading progress and canonical sharing", async ({
@@ -103,6 +109,11 @@ test("article copy, rich content, anchors, reading progress and canonical sharin
 test("theme choices persist, desktop shortcuts and mobile navigation work with a keyboard", async ({
   page,
 }) => {
+  await page.goto("/");
+  const search = page.getByRole("link", { name: "Search articles" });
+  await expect(search).toHaveText("Search");
+  await search.click();
+  await expect(page.getByRole("searchbox")).toBeFocused();
   await page.goto("/");
   await page.keyboard.press("/");
   await expect(page.getByRole("searchbox")).toBeFocused();
@@ -155,6 +166,9 @@ test("project and portfolio buttons use the configured destinations", async ({ p
   }
   await expect(cards.locator('a[target="_blank"][rel~="noopener"][rel~="noreferrer"]')).toHaveCount(4);
   await page.goto("/about");
+  await expect(page.getByRole("heading", { name: "Projects", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Technical skills" })).toBeVisible();
+  await expect(page.locator('main a[href^="/projects#"]')).toHaveCount(0);
   const explore = page.getByRole("region", { name: "Explore More" });
   await expect(explore.getByRole("link", { name: "View Portfolio" })).toHaveAttribute(
     "href", site.portfolioUrl,
@@ -163,14 +177,9 @@ test("project and portfolio buttons use the configured destinations", async ({ p
     "href", site.docMindChatUrl,
   );
   await expect(explore.locator('a[target="_blank"][rel~="noopener"][rel~="noreferrer"]')).toHaveCount(2);
-  for (const project of projects) {
-    await expect(page.getByRole("link", { name: project.name, exact: true })).toHaveAttribute(
-      "href", "/projects#" + project.slug,
-    );
-  }
 });
 
-for (const width of [360, 390, 768, 1024, 1440]) {
+for (const width of [360, 390, 640, 768, 1024, 1440]) {
   test("layout, images and hydration at " + width + "px", async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const errors = [];
@@ -196,6 +205,14 @@ for (const width of [360, 390, 768, 1024, 1440]) {
       });
       expect(layout.scroll, path).toBeLessThanOrEqual(layout.width + 1);
       expect(layout.badImages, path).toEqual([]);
+      if (path === "/" && width > 600 && width <= 900) {
+        const leadCard = page.locator(".featured-grid > article");
+        const [cover, copy] = await Promise.all([
+          leadCard.locator(".cover-link").boundingBox(),
+          leadCard.locator(".card-copy").boundingBox(),
+        ]);
+        expect(copy.width).toBeGreaterThan(cover.width);
+      }
     }
     expect(errors).toEqual([]);
   });

@@ -96,7 +96,7 @@ npm run test:publishing
 npm audit --omit=dev
 ```
 
-For the local build, use the fixture environment described above or valid live CMS configuration. The browser suite starts its own production server at `127.0.0.1:3100` using a local test-only webhook key. It checks five viewport widths, light/dark accessibility, keyboard navigation, filtering, pagination, clipboard interactions, metadata, sitemap links, missing pages and signature handling. For offline schema verification, run `NEXT_PUBLIC_SANITY_PROJECT_ID=localcheck npx --no-install sanity schemas validate`. The inert identifier is solely for CLI schema compilation. The suite never uploads documents.
+For the local build, use the fixture environment described above or valid live CMS configuration. The browser suite starts its own production server at `127.0.0.1:3100` using a local test-only webhook key. It checks mobile, tablet and desktop layouts, light/dark accessibility, reduced motion, keyboard navigation, filtering, pagination, clipboard interactions, metadata, sitemap links, missing pages and signature handling. For offline schema verification, run `NEXT_PUBLIC_SANITY_PROJECT_ID=localcheck npx --no-install sanity schemas validate`. The inert identifier is solely for CLI schema compilation. The suite never uploads documents.
 
 For a repeatable Lighthouse measurement, start the optimized local website and run `npm run audit:page -- http://localhost:3000 --only-categories=performance,accessibility,best-practices,seo` with a local Chrome installation. Run again on your deployed domain for production results. Fixtures intentionally disable indexing.
 

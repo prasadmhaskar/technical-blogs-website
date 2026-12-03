@@ -69,7 +69,7 @@ export default async function Projects() {
                   )}
                   {github && (
                     <a
-                      className={demo ? "button" : "button primary"}
+                      className="button"
                       href={github}
                       target="_blank"
                       rel="noopener noreferrer"

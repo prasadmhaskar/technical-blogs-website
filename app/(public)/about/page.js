@@ -1,8 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import { FolderCode, GraduationCap, MessageSquare } from "lucide-react";
 import { site, skills } from "@/config/site";
-import { projects } from "@/config/projects";
 import { getAuthor } from "@/sanity/lib/content";
 import { imageUrl } from "@/sanity/lib/image";
 import { safeUrl, safeEmail } from "@/lib/urls";
@@ -35,7 +33,7 @@ export const generateMetadata = () =>
     description:
       "Meet the developer behind " +
       site.name +
-      " and explore his background, technical interests and completed projects.",
+      " and explore his background, technical interests and skills.",
   });
 export default async function About() {
   const author = await getAuthor();
@@ -68,14 +66,6 @@ export default async function About() {
               including how data moves between services, how sessions stay secure, and how an answer
               can point back to its source.
             </p>
-            <h2>Projects</h2>
-            <ul>
-              {projects.map((project) => (
-                <li key={project.slug}>
-                  <Link href={"/projects#" + project.slug}>{project.name}</Link>. {project.description}
-                </li>
-              ))}
-            </ul>
             <h2>Technical skills</h2>
             <div className="skill-list">
               {skills.map((skill) => (

@@ -209,13 +209,6 @@ body {
   color: var(--muted);
   font-size: 0.83rem;
 }
-.search-shortcut kbd {
-  font: 0.71rem/1 monospace;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  padding: 0.2rem 0.34rem;
-  color: var(--muted);
-}
 .theme-control {
   position: relative;
 }
@@ -327,20 +320,14 @@ body {
   .arch-packet {
     animation: architecture-flow 2s ease-in-out both;
   }
-  .arch-request {
-    --travel-x: 112px;
-    --travel-y: -64px;
-  }
   .arch-event {
-    --travel-x: 80px;
-    --travel-y: -46px;
     animation-delay: 1.35s;
   }
 }
 @keyframes architecture-flow {
-  0% { transform: translate(0, 0); opacity: 0; }
+  0% { stroke-dashoffset: 0; opacity: 0; }
   18%, 78% { opacity: 1; }
-  100% { transform: translate(var(--travel-x), var(--travel-y)); opacity: 0; }
+  100% { stroke-dashoffset: -100; opacity: 0; }
 }
 .actions {
   gap: 0.65rem;
@@ -397,7 +384,6 @@ body {
 }
 .publication .text-link,
 .article-links a,
-.long-text a,
 .empty-state a,
 .project-related a {
   color: var(--blue);
@@ -405,7 +391,6 @@ body {
   font-weight: 550;
 }
 .publication .text-link:hover,
-.long-text a:hover,
 .project-related a:hover,
 .article-links a:hover,
 .empty-state a:hover {
@@ -519,6 +504,12 @@ body {
 }
 .featured-grid > .article-card:only-child {
   grid-column: 1 / -1;
+}
+.featured-grid .cover-link {
+  min-width: 0;
+}
+.featured-grid .cover {
+  width: 100%;
 }
 .featured-grid > .article-card .cover {
   aspect-ratio: 2.25;
@@ -876,17 +867,12 @@ body {
 .long-text p + p {
   margin-top: 0.8rem;
 }
-.long-text ul,
 .project-detail ul {
   list-style: disc;
   padding-left: 1.35rem;
 }
-.long-text li,
 .project-detail li {
   margin-bottom: 0.5rem;
-}
-.long-text a {
-  font-size: inherit;
 }
 .skill-list span {
   font-size: 0.83rem;
@@ -1347,7 +1333,6 @@ html[data-theme="dark"] .code-line > span {
   .desktop-nav,
   .social-tools,
   .search-shortcut span,
-  .search-shortcut kbd,
   .desktop-toc {
     display: none;
   }
@@ -1375,13 +1360,23 @@ html[data-theme="dark"] .code-line > span {
     justify-content: center;
   }
   .hero {
-    gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+    padding: 1.8rem 0 1.35rem;
   }
   .hero h1 {
-    font-size: clamp(2.7rem, 7.4vw, 3.7rem);
+    font-size: clamp(3.1rem, 9vw, 3.85rem);
+    margin-bottom: 0.9rem;
   }
   .hero-description {
     font-size: 0.95rem;
+  }
+  .hero-art {
+    width: min(100%, 24rem);
+    justify-self: center;
+  }
+  .hero .actions {
+    margin-top: 1.05rem;
   }
   .card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1437,22 +1432,6 @@ html[data-theme="dark"] .code-line > span {
   .brand-mark {
     width: 30px;
     height: 30px;
-  }
-  .hero {
-    grid-template-columns: 1fr;
-    gap: 0.85rem;
-    padding: 1.8rem 0 1.35rem;
-  }
-  .hero h1 {
-    font-size: clamp(3.2rem, 12vw, 4.1rem);
-    margin-bottom: 0.9rem;
-  }
-  .hero-art {
-    width: min(100%, 24rem);
-    justify-self: center;
-  }
-  .hero .actions {
-    margin-top: 1.05rem;
   }
   .section {
     margin: 2rem 0;
@@ -1524,6 +1503,6 @@ html[data-theme="dark"] .code-line > span {
   *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
   }
 }
