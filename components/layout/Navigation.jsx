@@ -131,10 +131,10 @@ export function Navigation() {
     <header className="site-header">
       <div className="shell nav-inner">
         <Brand />
-        <nav className="desktop-nav" aria-label="Main navigation">
-          {links}
-        </nav>
-        <div className="nav-tools">
+        <div className="nav-center">
+          <nav className="desktop-nav" aria-label="Main navigation">
+            {links}
+          </nav>
           <Link
             href="/blogs#article-search"
             className="search-shortcut"
@@ -145,6 +145,8 @@ export function Navigation() {
             <Search size={16} />
             <span>Search</span>
           </Link>
+        </div>
+        <div className="nav-tools">
           <ThemeControl />
           <button
             type="button"
