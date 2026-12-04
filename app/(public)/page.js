@@ -27,7 +27,6 @@ export default async function Home() {
     <div className="shell">
       <section className="hero">
         <div className="hero-copy">
-          <p className="hero-kicker">BACKEND ENGINEERING / DISTRIBUTED SYSTEMS / AI</p>
           <h1>
             Engineering, <em>Explained.</em>
           </h1>
@@ -52,7 +51,7 @@ export default async function Home() {
           <div className="featured-grid">
             <ArticleCard
               article={lead}
-              sizes="(max-width: 600px) 94vw, (max-width: 900px) 42vw, (max-width: 1280px) 53vw, 640px"
+              sizes="(max-width: 600px) 95vw, (max-width: 900px) 42vw, 54vw"
             />
             {supporting.length > 0 && (
               <div className="featured-support">
@@ -62,7 +61,7 @@ export default async function Home() {
                     article={article}
                     sizes={
                       supporting.length === 1
-                        ? "(max-width: 900px) 32vw, (max-width: 1280px) 41vw, 510px"
+                        ? "(max-width: 900px) min(25vw, 150px), 45vw"
                         : "(max-width: 600px) 25vw, 150px"
                     }
                   />

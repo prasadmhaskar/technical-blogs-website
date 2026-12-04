@@ -33,7 +33,7 @@ export default async function PublicLayout({ children }) {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <Navigation socials={socials} />
+      <Navigation />
       <main id="main" tabIndex={-1}>
         {children}
       </main>

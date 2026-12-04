@@ -111,8 +111,7 @@ body {
   flex: none;
 }
 .shell {
-  width: min(1176px, calc(100% - 96px));
-  margin-inline: auto;
+  margin-inline: clamp(1rem, 2.5vw, 2rem);
 }
 .skip-link {
   position: fixed;
@@ -179,17 +178,12 @@ body {
   border-color: var(--blue);
 }
 .nav-tools,
-.social-tools,
 .actions {
   @apply flex items-center;
 }
 .nav-tools {
   gap: 0.3rem;
-}
-.social-tools {
-  border-left: 1px solid var(--line);
-  padding-left: 0.55rem;
-  margin-left: 0.4rem;
+  align-self: stretch;
 }
 .icon-button {
   width: 34px;
@@ -204,6 +198,7 @@ body {
 }
 .search-shortcut {
   display: inline-flex;
+  align-self: stretch;
   align-items: center;
   gap: 0.55rem;
   color: var(--muted);
@@ -211,6 +206,9 @@ body {
 }
 .theme-control {
   position: relative;
+  margin-inline-start: 0.4rem;
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 0.55rem;
 }
 .theme-menu {
   background: var(--surface);
@@ -259,13 +257,6 @@ body {
   padding: clamp(2.25rem, 3.8vw, 3.5rem) 0;
   border-bottom: 1px solid var(--line);
 }
-.hero .hero-kicker {
-  margin-bottom: 0.95rem;
-  color: var(--muted);
-  font: 590 clamp(0.65rem, 0.85vw, 0.73rem)/1.55 ui-monospace, monospace;
-  letter-spacing: 0.075em;
-  text-wrap: balance;
-}
 .hero h1 {
   margin: 0 0 1rem;
   font-size: clamp(3.2rem, 5.3vw, 5.05rem);
@@ -290,7 +281,8 @@ body {
 .hero-art {
   --arch-cyan: light-dark(#177985, #75cbd4);
   display: block;
-  width: 100%;
+  width: min(100%, 42rem);
+  justify-self: center;
   height: auto;
   color: var(--blue);
 }
@@ -659,11 +651,6 @@ body {
   font-size: 1rem;
   font-weight: 650;
 }
-.monogram.large {
-  width: 76px;
-  height: 76px;
-  font-size: 1.5rem;
-}
 .monogram.tiny {
   width: 29px;
   height: 29px;
@@ -864,8 +851,8 @@ body {
   font-size: 1.35rem;
   margin: 1.65rem 0 0.6rem;
 }
-.long-text p + p {
-  margin-top: 0.8rem;
+.long-text p {
+  max-width: 66ch;
 }
 .project-detail ul {
   list-style: disc;
@@ -897,6 +884,8 @@ body {
   border-color: var(--line);
 }
 .portrait {
+  aspect-ratio: 1;
+  object-fit: cover;
   border-radius: 50%;
 }
 .project-detail-grid,
@@ -995,9 +984,6 @@ body {
 .state-page p {
   margin: 1rem 0;
 }
-.article-page {
-  max-width: 1080px;
-}
 .article-heading {
   max-width: 850px;
   padding-bottom: 1.65rem;
@@ -1030,12 +1016,14 @@ body {
   font-size: 0.82rem;
 }
 .article-cover .cover {
+  width: 100%;
   max-height: 400px;
   border-radius: 6px;
   margin-bottom: 2rem;
 }
 .reading-layout {
   display: grid;
+  max-width: 1080px;
   grid-template-columns: minmax(0, 76ch) minmax(170px, 1fr);
   column-gap: clamp(2rem, 5vw, 5.5rem);
   align-items: start;
@@ -1300,9 +1288,6 @@ html[data-theme="dark"] .code-line > span {
   margin-bottom: 1rem;
 }
 @media (max-width: 1000px) {
-  .shell {
-    width: calc(100% - 56px);
-  }
   .nav-inner {
     gap: 1.1rem;
   }
@@ -1331,7 +1316,6 @@ html[data-theme="dark"] .code-line > span {
     margin-left: auto;
   }
   .desktop-nav,
-  .social-tools,
   .search-shortcut span,
   .desktop-toc {
     display: none;
@@ -1356,7 +1340,6 @@ html[data-theme="dark"] .code-line > span {
   }
   .search-shortcut {
     width: 34px;
-    height: 36px;
     justify-content: center;
   }
   .hero {
@@ -1373,7 +1356,6 @@ html[data-theme="dark"] .code-line > span {
   }
   .hero-art {
     width: min(100%, 24rem);
-    justify-self: center;
   }
   .hero .actions {
     margin-top: 1.05rem;
@@ -1423,9 +1405,6 @@ html[data-theme="dark"] .code-line > span {
   }
 }
 @media (max-width: 600px) {
-  .shell {
-    width: calc(100% - 36px);
-  }
   .brand {
     font-size: 1.1rem;
   }

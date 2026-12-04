@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Check, Menu, Monitor, Moon, Search, Sun, X } from "lucide-react";
-import { Brand, SocialIcon } from "./Identity";
+import { Brand } from "./Identity";
 
 const nav = [
   ["Home", "/"],
@@ -85,7 +85,7 @@ function ThemeControl() {
   );
 }
 
-export function Navigation({ socials }) {
+export function Navigation() {
   const path = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -145,20 +145,6 @@ export function Navigation({ socials }) {
             <Search size={16} />
             <span>Search</span>
           </Link>
-          <div className="social-tools">
-            {socials.map(([name, url]) => (
-              <a
-                className="icon-button"
-                key={name}
-                href={url}
-                aria-label={name + " profile"}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <SocialIcon name={name} />
-              </a>
-            ))}
-          </div>
           <ThemeControl />
           <button
             type="button"
@@ -175,11 +161,6 @@ export function Navigation({ socials }) {
       </div>
       <nav id="mobile-nav" aria-label="Mobile navigation" className="mobile-nav" hidden={!open}>
         {links}
-        {socials.map(([name, url]) => (
-          <a href={url} key={name} target="_blank" rel="noopener noreferrer">
-            {name}
-          </a>
-        ))}
       </nav>
     </header>
   );

@@ -10,12 +10,16 @@ const title = "Reliable Kafka events with the transactional outbox";
 test("homepage, navigation, discovery, filters and bookmarkable pagination", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("BitAxiom by Prasad Mhaskar");
-  await expect(page.getByRole("banner").getByRole("link", { name: "BitAxiom home" })).toBeVisible();
-  await expect(
-    page.getByRole("contentinfo").getByRole("link", { name: "BitAxiom home" }),
-  ).toBeVisible();
+  const header = page.getByRole("banner");
+  const footer = page.getByRole("contentinfo");
+  await expect(header.getByRole("link", { name: "BitAxiom home" })).toBeVisible();
+  await expect(header.getByRole("link", { name: /GitHub|LinkedIn/i })).toHaveCount(0);
+  await expect(footer.getByRole("link", { name: "BitAxiom home" })).toBeVisible();
+  await expect(footer.getByRole("link", { name: "RSS" })).toHaveAttribute("href", "/feed.xml");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Engineering, Explained.");
-  await expect(page.locator(".hero-kicker")).toHaveText("BACKEND ENGINEERING / DISTRIBUTED SYSTEMS / AI");
+  await expect(
+    page.getByText("BACKEND ENGINEERING / DISTRIBUTED SYSTEMS / AI", { exact: true }),
+  ).toHaveCount(0);
   await expect(page.getByRole("img", { name: "Event-driven service architecture" })).toBeVisible();
   await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveText([
     "Featured Articles",
@@ -112,9 +116,17 @@ test("theme choices persist, desktop shortcuts and mobile navigation work with a
   await page.goto("/");
   const search = page.getByRole("link", { name: "Search articles" });
   await expect(search).toHaveText("Search");
-  await search.click();
+  const headerBox = await page.locator(".nav-inner").boundingBox();
+  const searchBox = await search.boundingBox();
+  expect(searchBox.y).toBe(headerBox.y);
+  expect(searchBox.height).toBe(headerBox.height);
+  await search.click({ position: { x: searchBox.width / 2, y: searchBox.height - 2 } });
   await expect(page.getByRole("searchbox")).toBeFocused();
-  await page.goto("/");
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Home" })
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Engineering, Explained.");
   await page.keyboard.press("/");
   await expect(page.getByRole("searchbox")).toBeFocused();
   await page.getByRole("button", { name: "Choose color theme" }).click();
@@ -131,16 +143,15 @@ test("theme choices persist, desktop shortcuts and mobile navigation work with a
     await page.locator(".publication").evaluate((el) => getComputedStyle(el).backgroundColor),
   ).toBe("rgb(21, 24, 29)");
   await page.setViewportSize({ width: 390, height: 844 });
+  const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
   await page.getByRole("button", { name: "Open navigation" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeVisible();
+  await expect(mobileNav).toBeVisible();
+  await expect(mobileNav.getByRole("link", { name: /GitHub|LinkedIn/i })).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeHidden();
+  await expect(mobileNav).toBeHidden();
   await page.getByRole("button", { name: "Open navigation" }).click();
-  await page
-    .getByRole("navigation", { name: "Mobile navigation" })
-    .getByRole("link", { name: "Projects" })
-    .click();
+  await mobileNav.getByRole("link", { name: "Projects" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Projects");
   await page.goto(lead);
   await page.locator(".mobile-toc summary").click();
@@ -166,7 +177,11 @@ test("project and portfolio buttons use the configured destinations", async ({ p
   }
   await expect(cards.locator('a[target="_blank"][rel~="noopener"][rel~="noreferrer"]')).toHaveCount(4);
   await page.goto("/about");
+  const portrait = page.locator(".profile-panel").getByRole("img", { name: site.author });
+  await expect(portrait).toBeVisible();
   await expect(page.getByRole("heading", { name: "Projects", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Technical interests", exact: true })).toHaveCount(0);
+  await expect(page.getByText(/^On BitAxiom, I write about/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Technical skills" })).toBeVisible();
   await expect(page.locator('main a[href^="/projects#"]')).toHaveCount(0);
   const explore = page.getByRole("region", { name: "Explore More" });
@@ -179,7 +194,7 @@ test("project and portfolio buttons use the configured destinations", async ({ p
   await expect(explore.locator('a[target="_blank"][rel~="noopener"][rel~="noreferrer"]')).toHaveCount(2);
 });
 
-for (const width of [360, 390, 640, 768, 1024, 1440]) {
+for (const width of [360, 390, 640, 768, 1024, 1440, 1920]) {
   test("layout, images and hydration at " + width + "px", async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const errors = [];
@@ -197,14 +212,24 @@ for (const width of [360, 390, 640, 768, 1024, 1440]) {
           image.loading = "eager";
         }
         await Promise.all(images.map((image) => image.decode().catch(() => {})));
+        const { left, right } = document.querySelector("main > .shell").getBoundingClientRect();
         return {
           width: document.documentElement.clientWidth,
           scroll: document.documentElement.scrollWidth,
+          left,
+          right,
           badImages: images.filter((image) => !image.naturalWidth).map((image) => image.src),
         };
       });
       expect(layout.scroll, path).toBeLessThanOrEqual(layout.width + 1);
+      expect(layout.left, path).toBeGreaterThan(0);
+      expect(layout.left, path).toBeLessThanOrEqual(32);
+      expect(layout.width - layout.right, path).toBeCloseTo(layout.left, 0);
       expect(layout.badImages, path).toEqual([]);
+      if (path === lead) {
+        const cover = await page.locator(".article-cover img").boundingBox();
+        expect(cover.width).toBeCloseTo(layout.right - layout.left, 0);
+      }
       if (path === "/" && width > 600 && width <= 900) {
         const leadCard = page.locator(".featured-grid > article");
         const [cover, copy] = await Promise.all([

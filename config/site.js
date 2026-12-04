@@ -9,6 +9,7 @@ export const site = {
     "Exploring backend engineering, distributed systems and AI through practical implementations and real-world engineering challenges.",
   author: "Prasad Mhaskar",
   authorSlug: "prasad-mhaskar",
+  profileImage: "/profile-photo.jpg",
   bio: "I’m Prasad, a Java Full Stack Developer exploring backend systems, distributed architecture, and document-grounded AI.",
   githubUrl: "https://github.com/prasadmhaskar",
   linkedinUrl: "https://www.linkedin.com/in/prasadmhaskar/",

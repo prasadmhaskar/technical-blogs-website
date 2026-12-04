@@ -42,10 +42,11 @@ export function Tags({ tags, limit }) {
 
 export function Cover({
   article,
-  sizes = "(max-width: 680px) 94vw, (max-width: 980px) 44vw, 375px",
+  sizes = "(max-width: 600px) 95vw, (max-width: 760px) 47vw, 33vw",
+  sourceWidth = 1280,
   eager = false,
 }) {
-  const url = imageUrl(article.coverImage, 1280);
+  const url = imageUrl(article.coverImage, sourceWidth);
   return (
     url && (
       <div className="cover">

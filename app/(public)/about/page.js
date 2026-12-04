@@ -6,7 +6,6 @@ import { imageUrl } from "@/sanity/lib/image";
 import { safeUrl, safeEmail } from "@/lib/urls";
 import { metadata as makeMetadata, personLd, StructuredData } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/blog/Elements";
-import { Monogram } from "@/components/layout/Identity";
 
 const exploreLinks = [
   {
@@ -33,12 +32,12 @@ export const generateMetadata = () =>
     description:
       "Meet the developer behind " +
       site.name +
-      " and explore his background, technical interests and skills.",
+      " and explore his background and technical skills.",
   });
 export default async function About() {
   const author = await getAuthor();
   const name = author?.name || site.author;
-  const photo = imageUrl(author?.image, 400);
+  const photo = imageUrl(author?.image, 400) || site.profileImage;
   const links = [
     ["GitHub", safeUrl(author?.githubUrl) || safeUrl(site.githubUrl)],
     ["LinkedIn", safeUrl(author?.linkedinUrl) || safeUrl(site.linkedinUrl)],
@@ -56,11 +55,6 @@ export default async function About() {
             <p>{author?.bio || site.bio}</p>
           </header>
           <div className="long-text">
-            <h2>Technical interests</h2>
-            <p>
-              {author?.extendedBio ||
-                "I’m a Java Full Stack Developer transitioning into software development. My work focuses on backend engineering, distributed systems, and AI-powered applications."}
-            </p>
             <p>
               On {site.name}, I write about the decisions that connect a design to its implementation,
               including how data moves between services, how sessions stay secure, and how an answer
@@ -75,11 +69,7 @@ export default async function About() {
           </div>
         </div>
         <aside className="profile-panel">
-          {photo ? (
-            <Image src={photo} width={120} height={120} alt={name} className="portrait" />
-          ) : (
-            <Monogram name={name} size="large" />
-          )}
+          <Image src={photo} width={120} height={120} alt={name} className="portrait" />
           <h2>{name}</h2>
           <p>Java Full Stack Developer</p>
           <div className="profile-links">
@@ -117,7 +107,7 @@ export default async function About() {
               <Icon size={25} aria-hidden="true" />
               <h3>{title}</h3>
               <p>{description}</p>
-              <a className="button" href={href} target="_blank" rel="noopener noreferrer">
+              <a className="button primary" href={href} target="_blank" rel="noopener noreferrer">
                 {label}
               </a>
             </article>

@@ -51,7 +51,7 @@ export function Article({ article, connections, preview = false }) {
           <Tags tags={article.tags} />
         </header>
         <div className="article-cover">
-          <Cover article={article} eager sizes="(max-width: 800px) 94vw, 1080px" />
+          <Cover article={article} eager sizes="100vw" sourceWidth={2560} />
         </div>
         <div className="reading-layout">
           <ReadingTools headings={headings.filter((h) => h.level <= 3)} />
