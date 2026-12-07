@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Check, Menu, Monitor, Moon, Search, Sun, X } from "lucide-react";
+import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import { Brand } from "./Identity";
 
 const nav = [
@@ -11,76 +11,30 @@ const nav = [
   ["Projects", "/projects"],
   ["About", "/about"],
 ];
-const modes = [
-  ["System", Monitor],
-  ["Light", Sun],
-  ["Dark", Moon],
-];
+
+function syncThemeSwitch(input) {
+  if (input) input.checked = document.documentElement.dataset.theme === "light";
+}
 
 function ThemeControl() {
-  const [open, setOpen] = useState(false);
-  const [value, setValue] = useState("system");
-  const group = useRef(null);
-  const trigger = useRef(null);
-  useEffect(() => {
-    if (!open) return;
-    function outside(event) {
-      if (!group.current?.contains(event.target)) setOpen(false);
-    }
-    function escape(event) {
-      if (event.key === "Escape") {
-        setOpen(false);
-        trigger.current?.focus();
-      }
-    }
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("keydown", escape);
-    };
-  }, [open]);
-  function select(mode) {
-    document.documentElement.setAttribute("data-theme", mode);
+  function toggle(event) {
+    const mode = event.currentTarget.checked ? "light" : "dark";
+    document.documentElement.dataset.theme = mode;
     try {
       localStorage.setItem("en-theme", mode);
     } catch {}
-    setValue(mode);
-    setOpen(false);
-    trigger.current?.focus();
   }
   return (
-    <div className="theme-control" ref={group}>
-      <button
-        type="button"
-        ref={trigger}
-        className="icon-button"
-        aria-label="Choose color theme"
-        aria-expanded={open}
-        onClick={() => {
-          setValue(document.documentElement.dataset.theme || "system");
-          setOpen(!open);
-        }}
-      >
-        <Sun className="sun-icon" size={19} />
-        <Moon className="moon-icon" size={18} />
-      </button>
-      {open && (
-        <div className="theme-menu" role="group" aria-label="Color theme">
-          {modes.map(([label, Icon]) => (
-            <button
-              type="button"
-              key={label}
-              aria-pressed={value === label.toLowerCase()}
-              onClick={() => select(label.toLowerCase())}
-            >
-              <Icon size={16} />
-              {label}
-              {value === label.toLowerCase() && <Check size={14} />}
-            </button>
-          ))}
-        </div>
-      )}
+    <div className="theme-control">
+      <label className="theme-switch">
+        <input type="checkbox" role="switch" aria-label="Light theme" ref={syncThemeSwitch} onChange={toggle} />
+        <span className="theme-track" aria-hidden="true">
+          <span className="theme-thumb">
+            <Moon className="moon-icon" size={12} />
+            <Sun className="sun-icon" size={12} />
+          </span>
+        </span>
+      </label>
     </div>
   );
 }

@@ -63,7 +63,9 @@ test("homepage illustration respects reduced motion", async ({ page }) => {
   const illustration = page.getByRole("img", { name: "Event-driven service architecture" });
   await expect(illustration).toBeVisible();
   for (const colorScheme of ["light", "dark"]) {
-    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.getByRole("switch", { name: "Light theme" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+    await expect(page.locator(".theme-thumb")).toHaveCSS("transition-duration", "0s");
     const animations = await illustration.evaluate(
       (svg) => svg.getAnimations({ subtree: true }).length,
     );
@@ -129,19 +131,14 @@ test("theme choices persist, desktop shortcuts and mobile navigation work with a
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Engineering, Explained.");
   await page.keyboard.press("/");
   await expect(page.getByRole("searchbox")).toBeFocused();
-  await page.getByRole("button", { name: "Choose color theme" }).click();
-  await page.getByRole("button", { name: "Dark", exact: true }).click();
-  await page.reload();
+  const theme = page.getByRole("switch", { name: "Light theme" });
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.getByRole("button", { name: "Choose color theme" }).click();
-  await page.getByRole("button", { name: "Light", exact: true }).click();
+  await theme.click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.getByRole("button", { name: "Choose color theme" }).click();
-  await page.getByRole("button", { name: "System", exact: true }).click();
-  await page.emulateMedia({ colorScheme: "dark" });
-  expect(
-    await page.locator(".publication").evaluate((el) => getComputedStyle(el).backgroundColor),
-  ).toBe("rgb(21, 24, 29)");
+  await page.reload();
+  await expect(theme).toBeChecked();
+  await theme.press("Space");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
   await page.getByRole("button", { name: "Open navigation" }).focus();
@@ -245,7 +242,7 @@ for (const width of [360, 390, 640, 768, 1024, 1440, 1920]) {
 
 for (const colorScheme of ["light", "dark"]) {
   test("accessibility on home, article, projects and about in " + colorScheme + " mode", async ({ page }) => {
-    await page.emulateMedia({ colorScheme });
+    await page.addInitScript(mode => localStorage.setItem("en-theme", mode), colorScheme);
     for (const path of ["/", lead, "/projects", "/about"]) {
       await page.goto(path);
       const result = await new AxeBuilder({ page })

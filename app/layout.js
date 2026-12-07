@@ -14,10 +14,10 @@ export function generateMetadata() {
 }
 
 const themeInit =
-  "try{var t=localStorage.getItem('en-theme');document.documentElement.dataset.theme=['light','dark'].includes(t)?t:'system'}catch(e){}";
+  "try{var t=localStorage.getItem('en-theme');document.documentElement.dataset.theme=['light','dark'].includes(t)?t:'dark'}catch(e){}";
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
