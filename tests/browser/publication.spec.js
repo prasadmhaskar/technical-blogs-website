@@ -141,6 +141,10 @@ test("theme choices persist, desktop shortcuts and mobile navigation work with a
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
+  const themeBox = await theme.boundingBox();
+  const mobileSearchBox = await search.boundingBox();
+  expect(mobileSearchBox.x).toBeGreaterThan(390 / 2);
+  expect(mobileSearchBox.x + mobileSearchBox.width).toBeLessThan(themeBox.x);
   await page.getByRole("button", { name: "Open navigation" }).focus();
   await page.keyboard.press("Enter");
   await expect(mobileNav).toBeVisible();
@@ -226,6 +230,15 @@ for (const width of [360, 390, 640, 768, 1024, 1440, 1920]) {
       if (path === lead) {
         const cover = await page.locator(".article-cover img").boundingBox();
         expect(cover.width).toBeCloseTo(layout.right - layout.left, 0);
+        if (width >= 1440) {
+          const reading = await page.locator(".reading-layout").boundingBox();
+          const contents = await page.locator(".desktop-toc").boundingBox();
+          const article = await page.locator(".prose").boundingBox();
+          expect(reading.width).toBeGreaterThan(1080);
+          expect(reading.x + reading.width / 2).toBeCloseTo(layout.width / 2, 0);
+          expect(contents.x + contents.width).toBeCloseTo(reading.x + reading.width, 0);
+          expect(article.width).toBeLessThan(1000);
+        }
       }
       if (path === "/" && width > 600 && width <= 900) {
         const leadCard = page.locator(".featured-grid > article");
